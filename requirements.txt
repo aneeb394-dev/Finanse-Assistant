@@ -1,0 +1,24 @@
+# ===== FINANCE AI - Streamlit Community Cloud deployment guide =====
+# Files in your GitHub repo root: app.py, requirements.txt (this file), ui.html (design reference only)
+#
+# DEPLOY: share.streamlit.io > New app > pick repo > Main file: app.py > Advanced settings > Secrets, paste:
+#   GROQ_API_KEY = "your_groq_key"
+# Do not put the key in code or commit it.
+#
+# OPTIONAL Secrets/env: GROQ_MODEL (default llama-3.3-70b-versatile - verify at console.groq.com),
+#   EMBED_MODEL (default sentence-transformers/all-MiniLM-L6-v2)
+#
+# NOTES: upload limit per file = 100 MB (enforced in app.py). Free Cloud RAM is limited (~1 GB), so very large
+# files or many documents may crash the app. First run downloads the embedding model (slow cold start).
+# No OCR (scanned PDFs are reported, not indexed). History/stats are session-only.
+# Voice input sends audio to Groq Whisper; spoken replies use browser voices.
+# =====================================================================
+streamlit>=1.40,<2
+pypdf>=4.2,<7
+python-docx>=1.1,<2
+ebooklib>=0.18,<0.20
+beautifulsoup4>=4.12,<5
+sentence-transformers>=3.0,<6
+faiss-cpu>=1.8,<2
+numpy>=1.26,<3
+groq>=0.11,<2

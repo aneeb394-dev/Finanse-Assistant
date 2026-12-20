@@ -580,7 +580,8 @@ st.markdown("""<style>
 [data-testid="stFileUploaderDropzone"]{background:#fff!important;border:1.5px dashed #b9a9c8!important;}
 [data-testid="stFileUploaderDropzone"] *{color:var(--muted)!important;}
 [data-testid="stFileUploaderDropzone"] button{background:#fff!important;border:1.5px solid var(--plum)!important;} [data-testid="stFileUploaderDropzone"] button *{color:var(--plum)!important;}
-[data-testid="stFileUploaderDropzoneInstructions"] small{display:none;}
+[data-testid="stFileUploaderDropzoneInstructions"] *{display:none!important;}
+[data-testid="stFileUploaderDropzoneInstructions"]::after{content:"Drag and drop files here  ·  PDF, DOCX, TXT, EPUB  ·  max 100 MB each";color:var(--muted);font-size:.95rem;}
 [data-testid="stFileUploaderFile"] *{color:var(--ink)!important;}
 [data-baseweb="radio"]>div:first-child{background:#fff!important;border:2px solid var(--plum)!important;}
 [data-baseweb="radio"]:has(input:checked)>div:first-child{background:var(--orange)!important;border-color:var(--orange)!important;}
@@ -668,6 +669,25 @@ box-shadow:0 12px 44px rgba(42,0,78,.14);margin:3.8rem auto 2rem!important;paddi
 [data-testid="stChatMessage"]{border:0!important;border-radius:18px!important;background:#f3eefa!important;margin:6px 14% 6px 0;}
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]){background:#fff1e8!important;margin:6px 0 6px 14%;}
 @media(max-width:700px){[data-testid="stChatMessage"],[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]){margin:6px 0;}}
+/* ===== premium search box ===== */
+[data-testid="stChatInput"]{position:relative;min-height:62px;padding:4px 8px 4px 4px!important;border:2px solid transparent!important;border-radius:999px!important;
+background-color:#fff!important;background-image:linear-gradient(#fff,#fff),linear-gradient(100deg,#2A004E,#500073 45%,#F14A00)!important;
+background-origin:border-box!important;background-clip:padding-box,border-box!important;
+box-shadow:0 10px 30px rgba(80,0,115,.18),0 2px 6px rgba(42,0,78,.08)!important;transition:box-shadow .2s;}
+[data-testid="stChatInput"]:focus-within{box-shadow:0 0 0 4px rgba(241,74,0,.16),0 14px 36px rgba(80,0,115,.26)!important;}
+[data-testid="stChatInput"] *{background:transparent!important;border:0!important;box-shadow:none!important;}
+.stApp [data-testid="stChatInput"] textarea{background-color:transparent!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;
+font-size:1.08rem!important;padding:16px 12px 16px 52px!important;outline:none!important;
+background-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23500073%22 stroke-width=%222.2%22 stroke-linecap=%22round%22><circle cx=%2211%22 cy=%2211%22 r=%227%22/><path d=%22M20 20l-3.5-3.5%22/></svg>')!important;
+background-repeat:no-repeat!important;background-position:18px center!important;background-size:22px!important;}
+.stApp [data-testid="stChatInput"] textarea:focus,.stApp [data-testid="stChatInput"] textarea:focus-visible{outline:none!important;box-shadow:none!important;}
+[data-testid="stChatInput"] textarea::placeholder{color:#8a8296!important;opacity:1!important;}
+[data-testid="stChatInputSubmitButton"]{width:46px!important;height:46px!important;border-radius:50%!important;display:flex!important;align-items:center;justify-content:center;
+background:linear-gradient(135deg,#F14A00,#C62300)!important;box-shadow:0 6px 16px rgba(241,74,0,.42)!important;transition:transform .15s;}
+[data-testid="stChatInputSubmitButton"]:hover{transform:scale(1.08);}
+[data-testid="stChatInputSubmitButton"]:disabled{opacity:.45;}
+[data-testid="stChatInputSubmitButton"]>*{display:none!important;}
+[data-testid="stChatInputSubmitButton"]::after{content:"\2191";color:#fff;font:700 24px/1 var(--sans);}
 </style>""", unsafe_allow_html=True)
 
 

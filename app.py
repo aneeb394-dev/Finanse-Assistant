@@ -451,9 +451,9 @@ def groq_transcribe(api_key: str, audio: bytes, language: str, model: str = "whi
 # ======================= STREAMLIT UI =======================
 EMBED_MODEL = os.getenv("EMBED_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
 DEFAULT_LLM = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")  # verify availability at console.groq.com
-PAGES = ["Dashboard", "My Documents", "AI Tutor", "Quiz & Practice", "Flashcards / Revision", "Study History", "Settings"]
+PAGES = ["Home", "Quiz & Practice", "Flashcards / Revision", "Study History", "Settings", "About"]
 
-st.set_page_config(page_title="Finance AI", page_icon="📘", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Finance AI", page_icon="📘", layout="wide", initial_sidebar_state="collapsed")
 
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Noto+Nastaliq+Urdu&display=swap');
@@ -541,6 +541,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus
 @media(max-width:860px){.fa-rows,.fa-two,.fa-steps-grid,.fa-langs{grid-template-columns:1fr;}
 .fa-langs>div{border-right:0;border-bottom:1px solid var(--rule);} .fa-answer{left:10px;right:0;}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;}}
+[data-testid="stSidebar"],[data-testid="stSidebarCollapsedControl"],[data-testid="collapsedControl"]{display:none!important;}
+.fa-welcome{font:600 clamp(2.2rem,5vw,3.6rem)/1.1 var(--serif);color:var(--plum);text-align:center;letter-spacing:-.025em;margin:10px 0 8px;}
+.fa-welcome-sub{text-align:center;color:var(--muted);font-size:1.1rem;max-width:60ch;margin:0 auto 26px;line-height:1.6;}
 </style>""", unsafe_allow_html=True)
 
 
@@ -549,10 +552,15 @@ def init_state() -> None:
     defaults = {
         "docs": {}, "seen_files": set(), "ingest_log": [], "active": [], "chat": [], "history": [],
         "quiz": None, "stats": {"asked": 0, "attempted": 0, "correct": 0}, "weak": {}, "revision": None,
-        "page": "Dashboard", "last_audio": None, "uploader_n": 0,
+        "page": "Home", "last_audio": None, "uploader_n": 0,
+        "language": "English", "strict": True, "detailed": False, "llm_model": DEFAULT_LLM,
+        "chunk_size": 800, "overlap": 100, "top_k": 4, "tutor_mode": "Ask the Document",
     }
     for k, v in defaults.items():
         st.session_state.setdefault(k, v)
+    # Re-assigning keeps widget-bound values alive while their widgets are not on screen (other pages).
+    for k in ("active", "language", "strict", "detailed", "llm_model", "chunk_size", "overlap", "top_k", "tutor_mode"):
+        st.session_state[k] = st.session_state[k]
 
 
 def go(page: str) -> None:
@@ -561,7 +569,7 @@ def go(page: str) -> None:
 
 def ask_from_button(question: str) -> None:
     st.session_state.pending = question
-    st.session_state.page = "AI Tutor"
+    st.session_state.page = "Home"
 
 
 def remove_doc(h: str) -> None:
@@ -575,6 +583,8 @@ def clear_session() -> None:
     for k in ["docs", "seen_files", "ingest_log", "chat", "history", "quiz", "stats", "weak", "revision"]:
         ss.pop(k, None)
     ss.active = []
+    ss.page = "Home"
+    ss.pop("pending", None)
     ss.uploader_n += 1
 
 
@@ -759,7 +769,7 @@ EXPECT_HTML = ('<div class="fa-sec"><div class="fa-h2">What to expect</div></div
     '<li>Follow instructions hidden inside your documents.</li></ul></div></div>')
 
 CLOSE_HTML = ('<div class="fa-close"><div class="fa-h2">Add your first document</div>'
-    f'<p>PDF, DOCX, EPUB or TXT, up to {MAX_FILE_MB} MB each. Use "Add study material" in the sidebar.</p></div>')
+    f'<p>PDF, DOCX, EPUB or TXT, up to {MAX_FILE_MB} MB each. Use the upload box on the Home page.</p></div>')
 
 SAMPLE_MCQ = """<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet"><style>
 body{margin:0;font:15px/1.5 'Public Sans',system-ui,sans-serif;color:#1d1526;background:#fff}
@@ -785,30 +795,23 @@ b.onclick=function(){if(p===null||d)return;d=true;b.disabled=true;o[1].classList
 r.innerHTML=(ok?'<b>Correct.</b>':'<b>Not quite. The correct answer is B.</b>')+'Working capital compares what the firm expects to turn into cash within a year with what it must pay within a year. Source: Finance Fundamentals.pdf, Page 12.';r.style.display='block';};</script></body></html>"""
 
 
-def page_dashboard() -> None:
+def page_about() -> None:
     ss = st.session_state
+    st.title("About Finance AI")
+    html('<p class="fa-lede">Finance AI is an academic web app: a document-grounded study tutor for finance students.</p>')
     left, right = st.columns([1, 1.05], gap="large")
     with left:
         html('<div class="fa-h1">Study finance from your own textbooks, and check every answer against the page.</div>'
              '<p class="fa-lede">Upload your lecture notes, chapters and papers. Finance AI answers only from them and shows the exact passage '
              'behind each claim, so you can trust what you revise.</p>')
-        b = st.columns(2)
-        b[0].button("Open AI Tutor", type="primary", on_click=go, args=("AI Tutor",))
-        b[1].button("Start a quiz", on_click=go, args=("Quiz & Practice",))
-        st.caption("Add PDF, DOCX, EPUB or TXT files from the sidebar.")
     with right:
         html(DEMO_HTML)
-
     c = st.columns(4)
     c[0].metric("Documents", len(ss.docs))
     c[1].metric("Questions asked", ss.stats["asked"])
     c[2].metric("Quiz attempts", ss.stats["attempted"])
     acc = f"{100 * ss.stats['correct'] / ss.stats['attempted']:.0f}%" if ss.stats["attempted"] else "-"
     c[3].metric("Quiz accuracy", acc)
-    if ss.docs:
-        st.success(f"{len(ss.active)} of {len(ss.docs)} document(s) active for answers.")
-    show_log()
-
     html(FEATURES_HTML)
     html(STEPS_HTML)
     l2, r2 = st.columns(2, gap="large")
@@ -822,80 +825,97 @@ def page_dashboard() -> None:
     html(LANGS_HTML)
     html(EXPECT_HTML)
     html(CLOSE_HTML)
+    st.button("Back to Home", type="primary", on_click=go, args=("Home",))
 
 
-def page_documents() -> None:
+MODES = {"Ask the Document": "ask", "Explain a Concept": "explain", "Teach Me": "teach"}
+
+
+def new_chat() -> None:
+    st.session_state.chat = []
+
+
+def page_home() -> None:
     ss = st.session_state
-    st.title("My Documents")
-    if not ss.docs:
-        st.info("No documents yet. Use **Add study material** in the sidebar.")
-    for h, d in list(ss.docs.items()):
-        with st.container(border=True):
-            a, b = st.columns([5, 1])
-            status = "Indexed" if d.sections else "No text"
-            a.markdown(f"**{d.filename}** · {d.source_type.upper()} · {status} · {len(d.sections)}/{d.total_units} sections with text")
-            for w in d.warnings:
-                a.warning(w)
-            if d.skipped:
-                a.caption("Skipped: " + ", ".join(d.skipped[:20]))
-            b.button("Remove", key=f"rm_{h}", on_click=remove_doc, args=(h,))
-    show_log(10)
+    html('<div class="fa-welcome">Welcome to Finance AI</div>'
+         '<p class="fa-welcome-sub">Your academic study assistant. Upload a document, ask questions and get answers with sources.</p>')
 
+    st.subheader("Upload your document")
+    files = st.file_uploader(f"PDF, DOCX, EPUB or TXT (max {MAX_FILE_MB} MB each)", type=["pdf", "docx", "txt", "epub"],
+                             accept_multiple_files=True, key=f"up_{ss.uploader_n}")
+    ingest(files)
+    ss.active = [h for h in ss.active if h in ss.docs]
+    indexed = [h for h, d in ss.docs.items() if d.sections]
+    if indexed:
+        st.multiselect("Documents used for answers", indexed, key="active", format_func=lambda h: ss.docs[h].filename)
+    show_log(4)
+    st.caption("AI service: " + ("ready" if get_api_key() else "API key missing - add GROQ_API_KEY in Streamlit Secrets."))
 
-def page_tutor() -> None:
-    ss = st.session_state
-    top = st.columns([4, 1])
-    top[0].title("AI Tutor")
-    if top[1].button("New chat"):
-        ss.chat = []
-        st.rerun()
-    mode_label = st.radio("Mode", ["Ask the Document", "Explain a Concept", "Teach Me"], horizontal=True)
-    mode = {"Ask the Document": "ask", "Explain a Concept": "explain", "Teach Me": "teach"}[mode_label]
+    st.subheader("Ask a question")
+    m1, m2 = st.columns([4, 1])
+    m1.radio("Mode", list(MODES), horizontal=True, key="tutor_mode")
+    m2.button("New chat", on_click=new_chat)
+    mode = MODES[ss.tutor_mode]
     if mode == "explain":
         st.caption("Document-only mode is ON - answers stay grounded." if ss.strict else
                    "General knowledge may be added and will be labelled as outside your sources.")
     if not ss.docs:
-        st.info("Upload a document in the sidebar to begin.")
-    for m in ss.chat:
-        render_message(m)
-    if not ss.chat and ss.docs:
-        st.caption("Try:")
-        for q in ("Summarize the main ideas of this document.", "What are the key definitions?"):
-            st.button(q, key=f"sg_{q}", on_click=ask_from_button, args=(q,))
+        st.info("Upload a document above to begin.")
 
-    with st.expander("🎙 Voice (optional)"):
-        st.caption("Speech-to-text: Groq Whisper (audio is sent to Groq - not offline). Text-to-speech: your browser's built-in voices; "
-                   "Urdu voices depend on your device. Roman Urdu speech is transcribed as Urdu script. Typing always works.")
-        if st.toggle("Enable voice input", key="voice_on"):
-            audio = st.audio_input("Record your question")
-            if audio is not None:
-                data = audio.getvalue()
-                h = file_hash(data)
-                if h != ss.last_audio:
-                    ss.last_audio = h
-                    key = get_api_key()
-                    if not key:
-                        st.error("API key required for transcription.")
-                    else:
-                        try:
-                            ss.pending = groq_transcribe(key, data, "en" if ss.language == "English" else "ur")
-                        except LLMError as e:
-                            st.error(str(e))
-        last = next((m for m in reversed(ss.chat) if m["role"] == "assistant"), None)
-        if last and st.button("🔊 Speak last answer"):
-            speak(last["content"], ss.language)
+    msg_box = st.container()
+    in_box = st.container()
+    voice_box = st.container()
 
-    question = st.chat_input("Ask a question about your documents…") or ss.pop("pending", None)
-    if question:
-        user = {"role": "user", "content": question}
-        ss.chat.append(user)
-        ss.history.append(question)
-        ss.stats["asked"] += 1
-        render_message(user)
-        with st.spinner("Searching your documents…"):
-            reply = answer(question, mode)
-        ss.chat.append(reply)
-        render_message(reply)
+    with voice_box:
+        with st.expander("🎙 Voice (optional)"):
+            st.caption("Speech-to-text: Groq Whisper (audio is sent to Groq - not offline). Text-to-speech: your browser's built-in voices; "
+                       "Urdu voices depend on your device. Roman Urdu speech is transcribed as Urdu script. Typing always works.")
+            if st.toggle("Enable voice input", key="voice_on"):
+                audio = st.audio_input("Record your question")
+                if audio is not None:
+                    data = audio.getvalue()
+                    h = file_hash(data)
+                    if h != ss.last_audio:
+                        ss.last_audio = h
+                        key = get_api_key()
+                        if not key:
+                            st.error("API key required for transcription.")
+                        else:
+                            try:
+                                ss.pending = groq_transcribe(key, data, "en" if ss.language == "English" else "ur")
+                            except LLMError as e:
+                                st.error(str(e))
+            last = next((m for m in reversed(ss.chat) if m["role"] == "assistant"), None)
+            if last and st.button("🔊 Speak last answer"):
+                speak(last["content"], ss.language)
+
+    with in_box:
+        typed = st.chat_input("Ask a question about your documents…")
+    question = typed or ss.pop("pending", None)
+
+    with msg_box:
+        for m in ss.chat:
+            render_message(m)
+        if not ss.chat and ss.docs and not question:
+            st.caption("Try:")
+            for q in ("Summarize the main ideas of this document.", "What are the key definitions?"):
+                st.button(q, key=f"sg_{q}", on_click=ask_from_button, args=(q,))
+        if question:
+            user = {"role": "user", "content": question}
+            ss.chat.append(user)
+            ss.history.append(question)
+            ss.stats["asked"] += 1
+            render_message(user)
+            with st.spinner("Searching your documents…"):
+                reply = answer(question, mode)
+            ss.chat.append(reply)
+            render_message(reply)
+
+    st.subheader("Practice and revise")
+    b = st.columns(3)
+    b[0].button("Quiz & Practice", type="primary", on_click=go, args=("Quiz & Practice",))
+    b[1].button("Flashcards / Revision", on_click=go, args=("Flashcards / Revision",))
+    b[2].button("Clear all", on_click=clear_session)
 
 
 def new_mcq(quiz: dict):
@@ -1056,44 +1076,39 @@ def page_history() -> None:
 
 
 def page_settings() -> None:
-    ss = st.session_state
     st.title("Settings")
-    st.write(f"AI service: **{'key configured' if get_api_key() else 'no key configured'}** · LLM: `{ss.llm_model}` · Embeddings: `{EMBED_MODEL}`")
-    st.caption("Change language, document-only mode, chunking, top-k and model in the sidebar (Advanced settings).")
+    st.write("AI service: **" + ("API key configured" if get_api_key() else "API key missing - add GROQ_API_KEY in Streamlit Secrets") +
+             f"** · Embeddings: `{EMBED_MODEL}`")
+    c = st.columns(2, gap="large")
+    with c[0]:
+        st.selectbox("Response language", list(LANGS), key="language")
+        st.toggle("Strict document-only mode", key="strict")
+        st.toggle("Detailed answers", key="detailed")
+    with c[1]:
+        st.text_input("Groq model", key="llm_model")
+        st.slider("Chunks retrieved (top-k)", 1, 10, key="top_k")
+    with st.expander("Advanced: chunking"):
+        st.number_input("Chunk size (chars)", min_value=200, max_value=4000, step=50, key="chunk_size")
+        st.number_input("Chunk overlap (chars)", min_value=0, max_value=1000, step=10, key="overlap")
     st.markdown("**Limitations:** no OCR (scanned pages are skipped and reported); no persistent storage or login; "
                 "voice needs a browser with microphone and speech-synthesis support; first run downloads the embedding model.")
-    st.button("Clear session (documents, chat, quiz)", on_click=clear_session)
+    st.button("Clear all (documents, chat, quiz)", on_click=clear_session)
 
 
-# ------------------------------------------------------------------ sidebar + router
-def sidebar() -> None:
+def header() -> None:
     ss = st.session_state
-    with st.sidebar:
-        st.markdown('<div class="fa-brand">Finance AI</div><div class="fa-sub">Academic learning workspace</div>', unsafe_allow_html=True)
-        st.radio("Navigate", PAGES, key="page", label_visibility="collapsed")
-        files = st.file_uploader(f"Add study material (max {MAX_FILE_MB} MB each)", type=["pdf", "docx", "txt", "epub"], accept_multiple_files=True,
-                                 help=f"PDF, DOCX, TXT, EPUB. Max {MAX_FILE_MB} MB each.", key=f"up_{ss.uploader_n}")
-        ingest(files)
-        indexed = [h for h, d in ss.docs.items() if d.sections]
-        ss.active = [h for h in ss.active if h in ss.docs]
-        st.multiselect("Active documents", indexed, key="active", format_func=lambda h: ss.docs[h].filename)
-        st.caption("AI service: " + ("ready ✅" if get_api_key() else "API key missing ⚠️"))
-        st.selectbox("Response language", list(LANGS), key="language")
-        st.toggle("Strict document-only mode", value=True, key="strict")
-        with st.expander("Advanced settings"):
-            st.text_input("Groq model", value=DEFAULT_LLM, key="llm_model")
-            st.number_input("Chunk size (chars)", 200, 4000, 800, 50, key="chunk_size")
-            st.number_input("Chunk overlap (chars)", 0, 1000, 100, 10, key="overlap")
-            st.slider("Chunks retrieved (top-k)", 1, 10, 4, key="top_k")
-            st.toggle("Detailed answers", value=False, key="detailed")
+    c = st.columns([3, 1, 1.3, 1, 1])
+    c[0].markdown('<div class="fa-brand">Finance AI</div><div class="fa-sub">Academic learning workspace</div>', unsafe_allow_html=True)
+    for col, name in zip(c[1:], ["Home", "Study History", "Settings", "About"]):
+        col.button(name, key=f"nav_{name}", type="primary" if ss.page == name else "secondary", on_click=go, args=(name,))
+    st.divider()
 
 
 def main() -> None:
     init_state()
-    sidebar()
-    {"Dashboard": page_dashboard, "My Documents": page_documents, "AI Tutor": page_tutor,
-     "Quiz & Practice": page_quiz, "Flashcards / Revision": page_revision,
-     "Study History": page_history, "Settings": page_settings}[st.session_state.page]()
+    header()
+    {"Home": page_home, "Quiz & Practice": page_quiz, "Flashcards / Revision": page_revision,
+     "Study History": page_history, "Settings": page_settings, "About": page_about}[st.session_state.page]()
 
 
 main()

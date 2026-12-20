@@ -376,10 +376,9 @@ def build_context(hits: list[tuple[Chunk, float]]) -> str:
     return "<context>\n" + "\n\n".join(blocks) + "\n</context>" if blocks else "<context>(none retrieved)</context>"
 
 
-def build_messages(question: str, hits, language: str, mode: str, strict: bool, detailed: bool) -> list[dict]:
-    system = _EXPLAIN_RELAXED if (mode == "explain" and not strict) else _RULES
-    if mode == "teach":
-        system += "\n9. Teach the topic step by step using numbered steps, citing the source for each step."
+def build_messages(question: str, hits, language: str, strict: bool, detailed: bool) -> list[dict]:
+    system = _RULES if strict else _EXPLAIN_RELAXED
+    system += "\n9. If the user asks to be taught or wants steps, explain step by step using numbered steps, citing the source for each step."
     system += ("\nStyle: write in short, simple, easy-to-understand words. "
                + ("Give a detailed, well-organised explanation. " if detailed else "Give a medium-length answer (about 80-150 words). ")
                + "Use bullet points only for content that is naturally a list (steps, items, features, formulas); otherwise write plain paragraphs. Do not add headings.")
@@ -608,6 +607,14 @@ animation:fa-twinkle 7s ease-in-out infinite;}
 .block-container{background:rgba(255,255,255,.86)!important;backdrop-filter:blur(8px);border:1px solid rgba(80,0,115,.14);border-radius:16px;
 box-shadow:0 12px 44px rgba(42,0,78,.14);margin:3.8rem auto 2rem!important;padding-top:1.6rem!important;}
 @media(prefers-reduced-motion:reduce){.stApp::before,.stApp::after{animation:none!important;}}
+.fa-empty{text-align:center;color:var(--muted);padding:70px 0 18px;font-size:1.05rem;}
+[data-testid="stChatInput"]{border-radius:28px!important;border:1.5px solid rgba(80,0,115,.28)!important;box-shadow:0 4px 18px rgba(42,0,78,.12);background:#fff!important;}
+[data-testid="stChatInput"] textarea{font-size:1rem!important;}
+[data-testid="stChatInputSubmitButton"]{background:var(--orange)!important;border-radius:50%!important;}
+[data-testid="stChatInputSubmitButton"] *{color:#fff!important;fill:#fff!important;}
+[data-testid="stChatMessage"]{border:0!important;border-radius:18px!important;background:#f3eefa!important;margin:6px 14% 6px 0;}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]){background:#fff1e8!important;margin:6px 0 6px 14%;}
+@media(max-width:700px){[data-testid="stChatMessage"],[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]){margin:6px 0;}}
 </style>""", unsafe_allow_html=True)
 
 
@@ -618,12 +625,12 @@ def init_state() -> None:
         "quiz": None, "stats": {"asked": 0, "attempted": 0, "correct": 0}, "weak": {}, "revision": None,
         "page": "Home", "last_audio": None, "uploader_n": 0,
         "language": "English", "strict": True, "detailed": False, "llm_model": DEFAULT_LLM,
-        "chunk_size": 800, "overlap": 100, "top_k": 4, "tutor_mode": "Ask the Document",
+        "chunk_size": 800, "overlap": 100, "top_k": 4,
     }
     for k, v in defaults.items():
         st.session_state.setdefault(k, v)
     # Re-assigning keeps widget-bound values alive while their widgets are not on screen (other pages).
-    for k in ("active", "language", "strict", "detailed", "llm_model", "chunk_size", "overlap", "top_k", "tutor_mode"):
+    for k in ("active", "language", "strict", "detailed", "llm_model", "chunk_size", "overlap", "top_k"):
         st.session_state[k] = st.session_state[k]
 
 
@@ -699,6 +706,7 @@ def current_index():
 # ------------------------------------------------------------------ ingestion
 def ingest(files) -> None:
     ss = st.session_state
+    ss.current_fids = {getattr(f, "file_id", f"{f.name}-{f.size}") for f in files or []}
     for f in files or []:
         fid = getattr(f, "file_id", f"{f.name}-{f.size}")
         if fid in ss.seen_files:
@@ -706,44 +714,45 @@ def ingest(files) -> None:
         ss.seen_files.add(fid)
         err = validate_upload(f.name, f.size, f.type)
         if err:
-            ss.ingest_log.append(("error", err))
+            ss.ingest_log.append(("error", err, fid))
             continue
         data = f.getvalue()
         h = file_hash(data)
         if h in ss.docs:
-            ss.ingest_log.append(("warning", f"{f.name}: duplicate of an already uploaded file - skipped."))
+            ss.ingest_log.append(("warning", f"{f.name}: duplicate of an already uploaded file - skipped.", fid))
             continue
         try:
             doc = parse_document(f.name, data)
         except ParseError as e:
-            ss.ingest_log.append(("error", f"{f.name}: {e}"))
+            ss.ingest_log.append(("error", f"{f.name}: {e}", fid))
             continue
         except Exception:
-            ss.ingest_log.append(("error", f"{f.name}: could not be processed."))
+            ss.ingest_log.append(("error", f"{f.name}: could not be processed.", fid))
             continue
         finally:
             del data
         ss.docs[h] = doc
         if doc.sections:
             ss.active.append(h)
-        level = "warning" if doc.warnings else "success"
+        level = "error" if not doc.sections else ("warning" if doc.warnings else "success")
         msg = f"{f.name}: {len(doc.sections)} section(s) with text out of {doc.total_units}."
         if doc.skipped:
             msg += f" Skipped: {', '.join(doc.skipped[:8])}{'...' if len(doc.skipped) > 8 else ''}."
-        ss.ingest_log.append((level, " ".join([msg] + doc.warnings)))
+        ss.ingest_log.append((level, " ".join([msg] + doc.warnings), fid))
 
 
 def show_log(limit: int = 6) -> None:
-    shown = [x for x in st.session_state.ingest_log if x[0] != "success"]
-    for level, msg in shown[-limit:]:
+    live = st.session_state.get("current_fids", set())
+    shown = [x for x in st.session_state.ingest_log if x[0] != "success" and x[2] in live]
+    for level, msg, _ in shown[-limit:]:
         {"error": st.error, "warning": st.warning, "success": st.success}[level](msg)
 
 
 # ------------------------------------------------------------------ RAG
-def answer(question: str, mode: str) -> dict:
+def answer(question: str) -> dict:
     ss = st.session_state
     lang = resolve_language(question, ss.language)
-    strict = ss.strict or mode != "explain"
+    strict = ss.strict
     res = current_index()
     hits: list[tuple[Chunk, float]] = []
     if res:
@@ -757,7 +766,7 @@ def answer(question: str, mode: str) -> dict:
     if not key:
         return {"role": "assistant", "content": "No Groq API key configured. Add GROQ_API_KEY in Streamlit Secrets.", "hits": hit_dicts}
     try:
-        text = groq_chat(key, ss.llm_model, build_messages(question, hits, lang, mode, strict, ss.detailed))
+        text = groq_chat(key, ss.llm_model, build_messages(question, hits, lang, strict, ss.detailed))
     except LLMError as e:
         return {"role": "assistant", "content": f"⚠️ {e}", "hits": hit_dicts}
     return {"role": "assistant", "content": text, "hits": hit_dicts}
@@ -800,11 +809,9 @@ DEMO_HTML = ('<div class="fa-demo"><div class="fa-page"><div class="fa-meta"><sp
     '<div class="fa-small">Illustration. Hover or focus the citation to see the passage it comes from.</div>')
 
 FEATURES_HTML = ('<div class="fa-sec"><div class="fa-h2">One workspace for reading, asking and testing yourself</div>'
-    '<p class="fa-lede">Each mode is separate, so you always know whether you are reading your material or general knowledge.</p></div>'
+    '<p class="fa-lede">You always know whether you are reading your material or general knowledge.</p></div>'
     '<div class="fa-rows">'
-    '<div><h3>Ask the document</h3><p>Questions are answered strictly from your uploads. If the material does not say, you are told so.</p></div>'
-    '<div><h3>Explain a concept</h3><p>Get a plain-language explanation. Anything beyond your sources is labelled, and strict mode switches it off.</p></div>'
-    '<div><h3>Teach me</h3><p>Work through a topic step by step, with a source cited at each step.</p></div>'
+    '<div><h3>Ask the tutor</h3><p>One chat for questions, simple explanations and step-by-step teaching. Answers come from your uploads, with sources. Turn off strict mode in Settings to allow labelled general knowledge.</p></div>'
     '<div><h3>Quiz me</h3><p>Multiple-choice questions at beginner, intermediate or advanced level, written from your own pages.</p></div>'
     '<div><h3>Revision</h3><p>Flashcards, key terms, formulas and short-answer questions drawn from what you uploaded.</p></div>'
     '<div><h3>Inspect the evidence</h3><p>Open the retrieved passages under any answer to read the exact text it was built from.</p></div></div>')
@@ -893,9 +900,6 @@ def page_about() -> None:
     st.button("Back to Home", type="primary", on_click=go, args=("Home",))
 
 
-MODES = {"Ask the Document": "ask", "Explain a Concept": "explain", "Teach Me": "teach"}
-
-
 def new_chat() -> None:
     st.session_state.chat = []
 
@@ -914,20 +918,15 @@ def page_home() -> None:
     if indexed:
         st.multiselect("Documents used for answers", indexed, key="active", format_func=lambda h: ss.docs[h].filename)
     show_log(4)
-    st.caption("AI service: " + ("ready" if get_api_key() else "API key missing - add GROQ_API_KEY in Streamlit Secrets."))
+    if not get_api_key():
+        st.error("API key missing - add GROQ_API_KEY in Streamlit Secrets.")
 
     st.subheader("Ask a question")
-    m1, m2 = st.columns([4, 1])
-    m1.radio("Mode", list(MODES), horizontal=True, key="tutor_mode")
-    m2.button("New chat", on_click=new_chat)
-    mode = MODES[ss.tutor_mode]
-    if mode == "explain":
-        st.caption("Document-only mode is ON - answers stay grounded." if ss.strict else
-                   "General knowledge may be added and will be labelled as outside your sources.")
-    if not ss.docs:
-        st.info("Upload a document above to begin.")
+    if not ss.strict:
+        st.caption("General knowledge may be added and will be labelled as outside your sources.")
+    st.button("New chat", on_click=new_chat)
 
-    msg_box = st.container()
+    msg_box = st.container(height=480, border=True)
     in_box = st.container()
     voice_box = st.container()
 
@@ -955,16 +954,17 @@ def page_home() -> None:
                 speak(last["content"], ss.language)
 
     with in_box:
-        typed = st.chat_input("Ask a question about your documents…")
+        typed = st.chat_input("Message Finance AI…")
     question = typed or ss.pop("pending", None)
 
     with msg_box:
         for m in ss.chat:
             render_message(m)
-        if not ss.chat and ss.docs and not question:
-            st.caption("Try:")
-            for q in ("Summarize the main ideas of this document.", "What are the key definitions?"):
-                st.button(q, key=f"sg_{q}", on_click=ask_from_button, args=(q,))
+        if not ss.chat and not question:
+            html('<div class="fa-empty">Ask anything about your documents</div>')
+            if ss.docs:
+                for q in ("Summarize the main ideas of this document.", "What are the key definitions?"):
+                    st.button(q, key=f"sg_{q}", on_click=ask_from_button, args=(q,))
         if question:
             user = {"role": "user", "content": question}
             ss.chat.append(user)
@@ -972,7 +972,7 @@ def page_home() -> None:
             ss.stats["asked"] += 1
             render_message(user)
             with st.spinner("Searching your documents…"):
-                reply = answer(question, mode)
+                reply = answer(question)
             ss.chat.append(reply)
             render_message(reply)
 

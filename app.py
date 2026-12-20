@@ -456,15 +456,59 @@ PAGES = ["Dashboard", "My Documents", "AI Tutor", "Quiz & Practice", "Flashcards
 st.set_page_config(page_title="Finance AI", page_icon="📘", layout="wide", initial_sidebar_state="expanded")
 
 st.markdown("""<style>
-html, body, [class*="css"] {font-family: Inter, ui-sans-serif, system-ui, "Segoe UI", sans-serif; font-size: 14px;}
-.block-container {padding: 1.2rem clamp(1rem, 3vw, 2.6rem) 2rem; max-width: 100%;}
-h1 {font-size: 1.5rem !important; color: #2A004E; letter-spacing: -.5px;}
-h2, h3 {font-size: 1.05rem !important; color: #2A004E;}
-[data-testid="stSidebar"] {background: #fff; border-right: 1px solid #e9e5ed;}
-.stButton > button[kind="primary"] {background: #F14A00; border-color: #F14A00; color: #fff; font-weight: 600;}
-.stButton > button[kind="primary"]:hover {background: #C62300; border-color: #C62300;}
-button:focus-visible, input:focus-visible, textarea:focus-visible {outline: 3px solid #500073 !important; outline-offset: 2px;}
-[data-testid="stMetric"] {background: #fff; border: 1px solid #e9e5ed; border-radius: 10px; padding: 10px 14px;}
+@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Noto+Nastaliq+Urdu&display=swap');
+:root{color-scheme:light;--plum:#2A004E;--violet:#500073;--red:#C62300;--orange:#F14A00;--ink:#1d1526;--muted:#5f5769;--rule:#ddd5e6;--wash:#f6f3f9;--mark:#ffd9c7;
+--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;}
+.stApp{background:#fff;color:var(--ink);font-family:var(--sans);font-size:15px;}
+.block-container{padding:1.4rem clamp(1rem,3.5vw,3rem) 2.5rem;max-width:1240px;}
+h1,h2,h3{font-family:var(--serif)!important;color:var(--plum)!important;font-weight:600!important;letter-spacing:-.015em;}
+h1{font-size:1.9rem!important;} h2{font-size:1.4rem!important;} h3{font-size:1.1rem!important;}
+[data-testid="stSidebar"]{background:var(--wash);border-right:1px solid var(--rule);}
+.stButton>button,.stFormSubmitButton>button{border:1.5px solid var(--plum);color:var(--plum);border-radius:6px;font-weight:600;background:transparent;}
+.stButton>button:hover,.stFormSubmitButton>button:hover{background:var(--plum);color:#fff;border-color:var(--plum);}
+.stButton>button[kind="primary"],.stFormSubmitButton>button[kind="primary"]{background:var(--orange);border-color:var(--orange);color:#fff;}
+.stButton>button[kind="primary"]:hover,.stFormSubmitButton>button[kind="primary"]:hover{background:var(--red);border-color:var(--red);}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--orange)!important;outline-offset:2px;}
+[data-testid="stMetric"]{background:#fff;border:1px solid var(--rule);border-top:3px solid var(--plum);border-radius:4px;padding:10px 14px;}
+[data-testid="stChatMessage"]{border:1px solid var(--rule);background:#fff;border-radius:6px;}
+.fa-brand{font:600 1.35rem var(--serif);color:var(--plum);margin-bottom:2px;}
+.fa-sub{color:var(--muted);font-size:.8rem;margin-bottom:10px;}
+.fa-h1{font:600 clamp(1.9rem,3.6vw,2.9rem)/1.15 var(--serif);color:var(--plum);letter-spacing:-.02em;margin:6px 0 16px;max-width:17ch;}
+.fa-h2{font:600 clamp(1.35rem,2.4vw,1.9rem)/1.2 var(--serif);color:var(--plum);letter-spacing:-.015em;margin:0 0 8px;max-width:26ch;}
+.fa-lede{font-size:1.05rem;color:var(--muted);max-width:54ch;margin:0 0 16px;line-height:1.6;}
+.fa-sec{margin:54px 0 10px;}
+.fa-small{font-size:.85rem;color:var(--muted);margin-top:12px;max-width:70ch;}
+.fa-demo{position:relative;padding-bottom:78px;margin-top:6px;}
+.fa-page{background:#fff;border:1px solid var(--rule);border-left:6px solid var(--plum);padding:20px 24px 34px;font:400 .97rem/1.75 var(--serif);}
+.fa-meta{font:500 .76rem var(--sans);color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between;}
+.fa-page mark{background:var(--mark);color:inherit;padding:1px 2px;box-shadow:inset 0 -2px 0 var(--orange);transition:background .2s;}
+.fa-answer{position:absolute;right:-4px;bottom:0;left:34px;background:var(--plum);color:#fff;padding:16px 18px;border-radius:2px;font-size:.92rem;line-height:1.55;}
+.fa-answer .fa-q{color:#d9c6ea;font-size:.8rem;margin-bottom:5px;}
+.fa-cite{display:inline-block;font:500 .78rem var(--sans);background:#fff;color:var(--plum);border-radius:3px;padding:2px 8px;cursor:pointer;margin-left:4px;}
+.fa-cite:hover,.fa-cite:focus-visible{background:var(--orange);color:#fff;}
+.fa-demo:has(.fa-cite:hover) mark,.fa-demo:has(.fa-cite:focus-visible) mark{background:var(--orange);color:#fff;}
+.fa-rows{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(20px,4vw,56px);}
+.fa-rows>div{border-top:2px solid var(--plum);padding:14px 0 22px;}
+.fa-rows h3{margin:0 0 4px!important;} .fa-rows p{color:var(--muted);margin:0;max-width:46ch;}
+.fa-steps{background:var(--plum);color:#fff;padding:30px clamp(18px,3vw,36px);border-radius:4px;margin-top:54px;}
+.fa-steps .fa-h2{color:#fff;margin-bottom:20px;}
+.fa-steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,40px);}
+.fa-steps-grid>div{border-top:1px solid rgba(255,255,255,.35);padding-top:14px;}
+.fa-steps-grid b{display:block;font:600 1.9rem var(--serif);color:var(--orange);line-height:1;margin-bottom:8px;}
+.fa-steps-grid h3{color:#fff!important;margin:0 0 4px!important;} .fa-steps-grid p{color:#d9c6ea;margin:0;max-width:34ch;}
+.fa-langs{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--rule);background:#fff;}
+.fa-langs>div{padding:18px 20px;border-right:1px solid var(--rule);} .fa-langs>div:last-child{border-right:0;}
+.fa-langs h3{font:600 .82rem var(--sans)!important;color:var(--muted)!important;margin:0 0 6px!important;}
+.fa-langs p{font:500 1.02rem/1.6 var(--serif);color:var(--plum);margin:0;}
+.fa-langs [lang="ur"]{font-family:"Noto Nastaliq Urdu",var(--serif);line-height:2.1;}
+.fa-two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,56px);}
+.fa-two h3{border-bottom:2px solid var(--plum);padding-bottom:8px;margin:0 0 10px!important;}
+.fa-two ul{margin:0;padding-left:1.1rem;} .fa-two li{margin:7px 0;max-width:52ch;}
+.fa-close{background:var(--plum);color:#fff;padding:26px clamp(18px,3vw,36px);border-radius:4px;margin-top:54px;}
+.fa-close .fa-h2{color:#fff;} .fa-close p{color:#d9c6ea;margin:0;}
+@media(max-width:860px){.fa-rows,.fa-two,.fa-steps-grid,.fa-langs{grid-template-columns:1fr;}
+.fa-langs>div{border-right:0;border-bottom:1px solid var(--rule);} .fa-answer{left:10px;right:0;}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;}}
 </style>""", unsafe_allow_html=True)
 
 
@@ -636,29 +680,116 @@ def speak(text: str, lang: str) -> None:
 
 
 # ------------------------------------------------------------------ pages
+def html(block: str) -> None:
+    st.markdown(block, unsafe_allow_html=True)
+
+
+DEMO_HTML = ('<div class="fa-demo"><div class="fa-page"><div class="fa-meta"><span>Finance Fundamentals.pdf</span><span>Page 12</span></div>'
+    "A firm's liquidity depends on how easily it can meet obligations as they fall due. "
+    "<mark>Working capital is the difference between current assets and current liabilities.</mark> "
+    "A positive figure suggests the firm can cover its short-term bills from assets it expects to convert to cash within a year.</div>"
+    '<div class="fa-answer"><div class="fa-q">You asked: What is working capital?</div>'
+    'Working capital is current assets minus current liabilities. <span class="fa-cite" tabindex="0">Finance Fundamentals.pdf, Page 12</span></div></div>'
+    '<div class="fa-small">Illustration. Hover or focus the citation to see the passage it comes from.</div>')
+
+FEATURES_HTML = ('<div class="fa-sec"><div class="fa-h2">One workspace for reading, asking and testing yourself</div>'
+    '<p class="fa-lede">Each mode is separate, so you always know whether you are reading your material or general knowledge.</p></div>'
+    '<div class="fa-rows">'
+    '<div><h3>Ask the document</h3><p>Questions are answered strictly from your uploads. If the material does not say, you are told so.</p></div>'
+    '<div><h3>Explain a concept</h3><p>Get a plain-language explanation. Anything beyond your sources is labelled, and strict mode switches it off.</p></div>'
+    '<div><h3>Teach me</h3><p>Work through a topic step by step, with a source cited at each step.</p></div>'
+    '<div><h3>Quiz me</h3><p>Multiple-choice questions at beginner, intermediate or advanced level, written from your own pages.</p></div>'
+    '<div><h3>Revision</h3><p>Flashcards, key terms, formulas and short-answer questions drawn from what you uploaded.</p></div>'
+    '<div><h3>Inspect the evidence</h3><p>Open the retrieved passages under any answer to read the exact text it was built from.</p></div></div>')
+
+STEPS_HTML = ('<div class="fa-steps"><div class="fa-h2">From a PDF to a cited answer in three steps</div><div class="fa-steps-grid">'
+    '<div><b>1</b><h3>Add your material</h3><p>PDF, Word, EPUB or text files. Page, chapter and paragraph references are kept.</p></div>'
+    '<div><b>2</b><h3>Ask in your language</h3><p>Type a question in English, Urdu or Roman Urdu, or record it by voice.</p></div>'
+    '<div><b>3</b><h3>Check the source</h3><p>Every answer lists its citations and the passages behind them.</p></div></div></div>')
+
+LANGS_HTML = ('<div class="fa-sec"><div class="fa-h2">Learn in the language you think in</div>'
+    '<p class="fa-lede">Choose a response language, or write "answer in Roman Urdu" in your question. Finance terms, equations and tickers stay in their standard form.</p></div>'
+    '<div class="fa-langs"><div><h3>English</h3><p>Working capital is current assets minus current liabilities.</p></div>'
+    '<div><h3>Urdu</h3><p lang="ur" dir="rtl">ورکنگ کیپیٹل موجودہ اثاثوں اور موجودہ واجبات کا فرق ہے۔</p></div>'
+    '<div><h3>Roman Urdu</h3><p>Working capital, current assets aur current liabilities ka difference hai.</p></div></div>'
+    '<div class="fa-small">Voice input uses Groq Whisper, so recorded audio is sent to Groq. Spoken replies use your browser voices; Urdu voices vary by device. Typing always works.</div>')
+
+EXPECT_HTML = ('<div class="fa-sec"><div class="fa-h2">What to expect</div></div><div class="fa-two">'
+    '<div><h3>Finance AI will</h3><ul>'
+    '<li>Cite the file and page, chapter or paragraph for each claim.</li>'
+    '<li>Reply "I could not find this information in the uploaded document." when your material does not cover a question.</li>'
+    '<li>Show the retrieved passages unchanged, with similarity scores.</li>'
+    '<li>Tell you which pages it skipped and why.</li></ul></div>'
+    '<div><h3>Finance AI will not</h3><ul>'
+    '<li>Read scanned or image-only pages. OCR is not enabled, so those pages are reported, not indexed.</li>'
+    '<li>Open old .doc files. Convert them to .docx or PDF first.</li>'
+    '<li>Keep your history after you close the session. Activity is stored for the current session only.</li>'
+    '<li>Follow instructions hidden inside your documents.</li></ul></div></div>')
+
+CLOSE_HTML = ('<div class="fa-close"><div class="fa-h2">Add your first document</div>'
+    f'<p>PDF, DOCX, EPUB or TXT, up to {MAX_FILE_MB} MB each. Use "Add study material" in the sidebar.</p></div>')
+
+SAMPLE_MCQ = """<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet"><style>
+body{margin:0;font:15px/1.5 'Public Sans',system-ui,sans-serif;color:#1d1526;background:#fff}
+.m{border:1px solid #ddd5e6;padding:20px}.t{font-size:.8rem;color:#5f5769;margin-bottom:8px}
+.q{font:600 1.05rem/1.4 'Source Serif 4',Georgia,serif;color:#2A004E;margin-bottom:12px}
+.o{display:block;width:100%;text-align:left;font:inherit;padding:10px 12px;margin:7px 0;border:1.5px solid #ddd5e6;background:#fff;border-radius:4px;cursor:pointer;color:#1d1526}
+.o:hover{border-color:#500073}.o[aria-pressed=true]{border-color:#2A004E;background:#f6f3f9}
+.o.r{border-color:#1d6b3a;background:#eaf6ee}.o.w{border-color:#C62300;background:#fdeeea}
+#s{margin-top:8px;font:600 .95rem 'Public Sans',sans-serif;padding:.7rem 1.2rem;border-radius:6px;border:1.5px solid #F14A00;background:#F14A00;color:#fff;cursor:pointer}
+#s:disabled{opacity:.5;cursor:not-allowed}#s:hover:not(:disabled){background:#C62300;border-color:#C62300}
+#r{margin-top:12px;font-size:.92rem;display:none}#r b{display:block;margin-bottom:2px}
+:focus-visible{outline:3px solid #F14A00;outline-offset:2px}
+</style></head><body><div class="m"><div class="t">Sample question · Beginner</div>
+<div class="q">Which expression defines working capital?</div>
+<div id="g"><button class="o" aria-pressed="false" data-i="0">A. Total assets minus total liabilities</button>
+<button class="o" aria-pressed="false" data-i="1">B. Current assets minus current liabilities</button>
+<button class="o" aria-pressed="false" data-i="2">C. Revenue minus operating costs</button>
+<button class="o" aria-pressed="false" data-i="3">D. Cash plus inventory</button></div>
+<button id="s" disabled>Submit answer</button><div id="r" role="status" aria-live="polite"></div></div>
+<script>var o=[].slice.call(document.querySelectorAll('.o')),b=document.getElementById('s'),r=document.getElementById('r'),p=null,d=false;
+o.forEach(function(x){x.onclick=function(){if(d)return;p=+x.dataset.i;o.forEach(function(y){y.setAttribute('aria-pressed',y===x?'true':'false')});b.disabled=false;}});
+b.onclick=function(){if(p===null||d)return;d=true;b.disabled=true;o[1].classList.add('r');var ok=p===1;if(!ok)o[p].classList.add('w');
+r.innerHTML=(ok?'<b>Correct.</b>':'<b>Not quite. The correct answer is B.</b>')+'Working capital compares what the firm expects to turn into cash within a year with what it must pay within a year. Source: Finance Fundamentals.pdf, Page 12.';r.style.display='block';};</script></body></html>"""
+
+
 def page_dashboard() -> None:
     ss = st.session_state
-    st.title("Good day. What are you learning?")
+    left, right = st.columns([1, 1.05], gap="large")
+    with left:
+        html('<div class="fa-h1">Study finance from your own textbooks, and check every answer against the page.</div>'
+             '<p class="fa-lede">Upload your lecture notes, chapters and papers. Finance AI answers only from them and shows the exact passage '
+             'behind each claim, so you can trust what you revise.</p>')
+        b = st.columns(2)
+        b[0].button("Open AI Tutor", type="primary", on_click=go, args=("AI Tutor",))
+        b[1].button("Start a quiz", on_click=go, args=("Quiz & Practice",))
+        st.caption("Add PDF, DOCX, EPUB or TXT files from the sidebar.")
+    with right:
+        html(DEMO_HTML)
+
     c = st.columns(4)
     c[0].metric("Documents", len(ss.docs))
     c[1].metric("Questions asked", ss.stats["asked"])
     c[2].metric("Quiz attempts", ss.stats["attempted"])
     acc = f"{100 * ss.stats['correct'] / ss.stats['attempted']:.0f}%" if ss.stats["attempted"] else "-"
     c[3].metric("Quiz accuracy", acc)
-    left, right = st.columns([2, 1])
-    with left:
-        st.subheader("Get started")
-        if not ss.docs:
-            st.info("1) Add a PDF, DOCX, EPUB or TXT in the sidebar. 2) Ask a question in AI Tutor. 3) Test yourself with a quiz.")
-        else:
-            st.success(f"{len(ss.active)} of {len(ss.docs)} document(s) active for answers.")
-        st.button("Open AI Tutor", type="primary", on_click=go, args=("AI Tutor",))
-        st.button("Start a quiz", on_click=go, args=("Quiz & Practice",))
-        show_log()
-    with right:
-        st.subheader("Recent activity")
-        recent = [q for q in ss.history[-5:]][::-1]
-        st.write("\n".join(f"- {q}" for q in recent) if recent else "No questions yet this session.")
+    if ss.docs:
+        st.success(f"{len(ss.active)} of {len(ss.docs)} document(s) active for answers.")
+    show_log()
+
+    html(FEATURES_HTML)
+    html(STEPS_HTML)
+    l2, r2 = st.columns(2, gap="large")
+    with l2:
+        html('<div class="fa-sec"><div class="fa-h2">Practice that shows its working</div>'
+             '<p class="fa-lede">One question at a time. The answer stays hidden until you submit, then you see whether you were right, why, and where to look in your material.</p>'
+             '<div class="fa-small">The question on the right is a sample. In the app, questions are generated from your own documents.</div></div>')
+    with r2:
+        st.write("")
+        components.html(SAMPLE_MCQ, height=400)
+    html(LANGS_HTML)
+    html(EXPECT_HTML)
+    html(CLOSE_HTML)
 
 
 def page_documents() -> None:
@@ -906,7 +1037,7 @@ def page_settings() -> None:
 def sidebar() -> None:
     ss = st.session_state
     with st.sidebar:
-        st.markdown("### 📘 Finance AI\n<span style='color:#716b79;font-size:12px'>Academic learning workspace</span>", unsafe_allow_html=True)
+        st.markdown('<div class="fa-brand">Finance AI</div><div class="fa-sub">Academic learning workspace</div>', unsafe_allow_html=True)
         st.radio("Navigate", PAGES, key="page", label_visibility="collapsed")
         files = st.file_uploader("Add study material", type=["pdf", "docx", "txt", "epub"], accept_multiple_files=True,
                                  help=f"PDF, DOCX, TXT, EPUB. Max {MAX_FILE_MB} MB each.", key=f"up_{ss.uploader_n}")

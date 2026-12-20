@@ -460,20 +460,52 @@ st.markdown("""<style>
 :root{color-scheme:light;--plum:#2A004E;--violet:#500073;--red:#C62300;--orange:#F14A00;--ink:#1d1526;--muted:#5f5769;--rule:#ddd5e6;--wash:#f6f3f9;--mark:#ffd9c7;
 --serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;}
 .stApp{background:#fff;color:var(--ink);font-family:var(--sans);font-size:15px;}
-.block-container{padding:1.4rem clamp(1rem,3.5vw,3rem) 2.5rem;max-width:1240px;}
+:where(.stApp) :where(p,li,label,small,summary):not([data-testid="stAlert"] *){color:var(--ink);}
+[data-testid="stMarkdownContainer"] :where(p,li){color:var(--ink);}
+[data-testid="stCaptionContainer"],[data-testid="stCaptionContainer"] *{color:var(--muted);}
+[data-testid="stText"],[data-testid="stText"] *{color:var(--ink);}
+[data-testid="stHeader"]{background:rgba(255,255,255,.95)!important;border-bottom:1px solid var(--rule);}
+[data-testid="stHeader"] *,[data-testid="stToolbar"] *{color:var(--ink)!important;fill:var(--ink)!important;}
+[data-testid="stMetricLabel"] *{color:var(--muted)!important;} [data-testid="stMetricValue"] *{color:var(--plum)!important;}
+[data-testid="stBaseButton-secondary"],[data-testid="stBaseButton-secondaryFormSubmit"]{background:#fff!important;border:1.5px solid var(--plum)!important;border-radius:6px;font-weight:600;}
+[data-testid="stBaseButton-secondary"] *,[data-testid="stBaseButton-secondaryFormSubmit"] *{color:var(--plum)!important;}
+[data-testid="stBaseButton-secondary"]:hover,[data-testid="stBaseButton-secondaryFormSubmit"]:hover{background:var(--plum)!important;}
+[data-testid="stBaseButton-secondary"]:hover *,[data-testid="stBaseButton-secondaryFormSubmit"]:hover *{color:#fff!important;}
+[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primaryFormSubmit"]{background:var(--orange)!important;border:1.5px solid var(--orange)!important;border-radius:6px;font-weight:600;}
+[data-testid="stBaseButton-primary"] *,[data-testid="stBaseButton-primaryFormSubmit"] *{color:#fff!important;}
+[data-testid="stBaseButton-primary"]:hover,[data-testid="stBaseButton-primaryFormSubmit"]:hover{background:var(--red)!important;border-color:var(--red)!important;}
+.stApp input,.stApp textarea{background:#fff!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;}
+[data-baseweb="input"],[data-baseweb="base-input"],[data-baseweb="textarea"]{background:#fff!important;border-color:var(--rule)!important;}
+[data-testid="stNumberInputStepDown"],[data-testid="stNumberInputStepUp"]{background:var(--wash)!important;color:var(--ink)!important;}
+[data-baseweb="select"]>div{background:#fff!important;border:1px solid var(--rule)!important;}
+[data-baseweb="select"] *{color:var(--ink)!important;} [data-baseweb="select"] svg{fill:var(--muted)!important;}
+[data-baseweb="tag"]{background:var(--plum)!important;} [data-baseweb="tag"] *{color:#fff!important;}
+[data-baseweb="popover"] ul,[data-baseweb="popover"] [data-baseweb="menu"]{background:#fff!important;}
+[data-baseweb="popover"] li{background:#fff!important;} [data-baseweb="popover"] li:hover{background:var(--wash)!important;}
+[data-baseweb="popover"] *{color:var(--ink)!important;}
+[data-testid="stFileUploaderDropzone"]{background:#fff!important;border:1.5px dashed #b9a9c8!important;}
+[data-testid="stFileUploaderDropzone"] *{color:var(--muted)!important;}
+[data-testid="stFileUploaderDropzone"] button{background:#fff!important;border:1.5px solid var(--plum)!important;} [data-testid="stFileUploaderDropzone"] button *{color:var(--plum)!important;}
+[data-testid="stFileUploaderDropzoneInstructions"] small{display:none;}
+[data-testid="stFileUploaderFile"] *{color:var(--ink)!important;}
+[data-baseweb="radio"]>div:first-child{background:#fff!important;border:2px solid var(--plum)!important;}
+[data-baseweb="radio"]:has(input:checked)>div:first-child{background:var(--orange)!important;border-color:var(--orange)!important;}
+[data-testid="stExpander"] details{background:#fff!important;border:1px solid var(--rule)!important;border-radius:6px;}
+[data-testid="stExpander"] summary svg{fill:var(--ink)!important;}
+[data-testid="stForm"]{background:#fff;border:1px solid var(--rule);}
+[data-testid="stChatInput"]{background:#fff!important;border:1px solid var(--rule)!important;}
+[data-testid="stBottom"],[data-testid="stBottom"]>div,[data-testid="stBottomBlockContainer"]{background:#fff!important;}
+
+.block-container{padding:4.5rem clamp(1rem,3.5vw,3rem) 2.5rem;max-width:1240px;}
 h1,h2,h3{font-family:var(--serif)!important;color:var(--plum)!important;font-weight:600!important;letter-spacing:-.015em;}
 h1{font-size:1.9rem!important;} h2{font-size:1.4rem!important;} h3{font-size:1.1rem!important;}
 [data-testid="stSidebar"]{background:var(--wash);border-right:1px solid var(--rule);}
-.stButton>button,.stFormSubmitButton>button{border:1.5px solid var(--plum);color:var(--plum);border-radius:6px;font-weight:600;background:transparent;}
-.stButton>button:hover,.stFormSubmitButton>button:hover{background:var(--plum);color:#fff;border-color:var(--plum);}
-.stButton>button[kind="primary"],.stFormSubmitButton>button[kind="primary"]{background:var(--orange);border-color:var(--orange);color:#fff;}
-.stButton>button[kind="primary"]:hover,.stFormSubmitButton>button[kind="primary"]:hover{background:var(--red);border-color:var(--red);}
 button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--orange)!important;outline-offset:2px;}
 [data-testid="stMetric"]{background:#fff;border:1px solid var(--rule);border-top:3px solid var(--plum);border-radius:4px;padding:10px 14px;}
 [data-testid="stChatMessage"]{border:1px solid var(--rule);background:#fff;border-radius:6px;}
 .fa-brand{font:600 1.35rem var(--serif);color:var(--plum);margin-bottom:2px;}
 .fa-sub{color:var(--muted);font-size:.8rem;margin-bottom:10px;}
-.fa-h1{font:600 clamp(1.9rem,3.6vw,2.9rem)/1.15 var(--serif);color:var(--plum);letter-spacing:-.02em;margin:6px 0 16px;max-width:17ch;}
+.fa-h1{font:600 clamp(1.6rem,2.5vw,2.25rem)/1.2 var(--serif);color:var(--plum);letter-spacing:-.02em;margin:6px 0 14px;max-width:22ch;}
 .fa-h2{font:600 clamp(1.35rem,2.4vw,1.9rem)/1.2 var(--serif);color:var(--plum);letter-spacing:-.015em;margin:0 0 8px;max-width:26ch;}
 .fa-lede{font-size:1.05rem;color:var(--muted);max-width:54ch;margin:0 0 16px;line-height:1.6;}
 .fa-sec{margin:54px 0 10px;}
@@ -482,7 +514,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus
 .fa-page{background:#fff;border:1px solid var(--rule);border-left:6px solid var(--plum);padding:20px 24px 34px;font:400 .97rem/1.75 var(--serif);}
 .fa-meta{font:500 .76rem var(--sans);color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between;}
 .fa-page mark{background:var(--mark);color:inherit;padding:1px 2px;box-shadow:inset 0 -2px 0 var(--orange);transition:background .2s;}
-.fa-answer{position:absolute;right:-4px;bottom:0;left:34px;background:var(--plum);color:#fff;padding:16px 18px;border-radius:2px;font-size:.92rem;line-height:1.55;}
+.fa-answer{position:absolute;right:0;bottom:0;left:34px;background:var(--plum);color:#fff;padding:16px 18px;border-radius:2px;font-size:.92rem;line-height:1.55;}
 .fa-answer .fa-q{color:#d9c6ea;font-size:.8rem;margin-bottom:5px;}
 .fa-cite{display:inline-block;font:500 .78rem var(--sans);background:#fff;color:var(--plum);border-radius:3px;padding:2px 8px;cursor:pointer;margin-left:4px;}
 .fa-cite:hover,.fa-cite:focus-visible{background:var(--orange);color:#fff;}
@@ -1039,7 +1071,7 @@ def sidebar() -> None:
     with st.sidebar:
         st.markdown('<div class="fa-brand">Finance AI</div><div class="fa-sub">Academic learning workspace</div>', unsafe_allow_html=True)
         st.radio("Navigate", PAGES, key="page", label_visibility="collapsed")
-        files = st.file_uploader("Add study material", type=["pdf", "docx", "txt", "epub"], accept_multiple_files=True,
+        files = st.file_uploader(f"Add study material (max {MAX_FILE_MB} MB each)", type=["pdf", "docx", "txt", "epub"], accept_multiple_files=True,
                                  help=f"PDF, DOCX, TXT, EPUB. Max {MAX_FILE_MB} MB each.", key=f"up_{ss.uploader_n}")
         ingest(files)
         indexed = [h for h, d in ss.docs.items() if d.sections]

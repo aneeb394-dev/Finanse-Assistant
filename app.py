@@ -414,10 +414,12 @@ def is_duplicate(question: str, asked: list[str]) -> bool:
 
 # ---------------------------------------------------------------- Groq
 def groq_chat(api_key: str, model: str, messages: list[dict], temperature: float = 0.1,
-              json_mode: bool = False, max_tokens: int = 1200) -> str:
+              json_mode: bool = False, max_tokens: int = 4000) -> str:
     from groq import APIConnectionError, AuthenticationError, Groq, NotFoundError, RateLimitError
 
-    extra = {"response_format": {"type": "json_object"}} if json_mode else {}
+    extra: dict = {"response_format": {"type": "json_object"}} if json_mode else {}
+    if "gpt-oss" in model:  # reasoning model: keep thinking short so replies are fast and not truncated
+        extra["extra_body"] = {"reasoning_effort": "low"}
     try:
         client = Groq(api_key=api_key, timeout=60)
         r = client.chat.completions.create(model=model, messages=messages, temperature=temperature,
@@ -448,7 +450,7 @@ def groq_transcribe(api_key: str, audio: bytes, language: str, model: str = "whi
 
 # ======================= STREAMLIT UI =======================
 EMBED_MODEL = os.getenv("EMBED_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
-DEFAULT_LLM = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")  # verify availability at console.groq.com
+DEFAULT_LLM = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")  # verify availability at console.groq.com
 PAGES = ["Dashboard", "My Documents", "AI Tutor", "Quiz & Practice", "Flashcards / Revision", "Study History", "Settings"]
 
 st.set_page_config(page_title="Finance AI", page_icon="📘", layout="wide", initial_sidebar_state="expanded")
@@ -871,7 +873,7 @@ def page_revision() -> None:
                 ss.revision = {"content": NOT_FOUND, "hits": []}
             else:
                 try:
-                    text = groq_chat(key, ss.llm_model, revision_messages(kind, hits, ss.language), max_tokens=1600)
+                    text = groq_chat(key, ss.llm_model, revision_messages(kind, hits, ss.language), max_tokens=4000)
                     ss.revision = {"content": text, "hits": [hit_to_dict(c, s) for c, s in hits]}
                 except LLMError as e:
                     st.error(str(e))
